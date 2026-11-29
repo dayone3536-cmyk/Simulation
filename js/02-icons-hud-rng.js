@@ -6,7 +6,13 @@
     cross: ART.icon('cross'),
     wheat: ART.icon('wheat'),
     build: ART.icon('build'),
-    trade: ART.icon('trade')
+    trade: ART.icon('trade'),
+    sword: ART.icon('sword'),
+    bow: ART.icon('bow'),
+    arrow: ART.icon('arrow'),
+    shield: ART.icon('shield'),
+    catapult: ART.icon('catapult'),
+    weapon: ART.icon('weapon')
   };
   document.querySelectorAll("[data-ic]").forEach(e => { e.innerHTML = ICON[e.dataset.ic]; });
 
