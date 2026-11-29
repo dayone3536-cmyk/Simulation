@@ -230,6 +230,40 @@ function updateWeaponGrid() {
   mvMsg.innerHTML = ok ? 'Looks good!<small>Tap \u2713 to place the catapult</small>' : 'Can\u2019t build here<small>Move to a free spot</small>';
 }
 
+// ---- build panel rendering for weapons ----
+const wpSword   = document.getElementById('weaponBuySword');
+const wpBow     = document.getElementById('weaponBuyBow');
+const wpArrow   = document.getElementById('weaponBuyArrow');
+const wpShield  = document.getElementById('weaponBuyShield');
+const wpCatapult= document.getElementById('weaponBuyCatapult');
+
+function renderWeapons() {
+  if (!wpSword) return;
+  const canCraft = (w) => gold >= w.gold && woodCount >= w.wood;
+  const setBtn = (btn, w) => {
+    if (!btn) return;
+    btn.disabled = !canCraft(w);
+    btn.textContent = 'Craft \u00b7 ' + w.gold + 'g';
+    btn.title = w.wood + ' wood \u00b7 ' + w.gold + ' gold';
+  };
+  setBtn(wpSword,   WEAPON_BY_ID.sword);
+  setBtn(wpBow,     WEAPON_BY_ID.bow);
+  setBtn(wpArrow,   WEAPON_BY_ID.arrow);
+  setBtn(wpShield,  WEAPON_BY_ID.shield);
+  setBtn(wpCatapult, WEAPON_BY_ID.catapult);
+
+  // also refresh the building cards so gold/wood state stays in sync
+  if (typeof renderBuild === 'function') renderBuild();
+}
+
+function bindWeaponCraft() {
+  if (wpSword)   wpSword.addEventListener('click',   () => { if (!placingWeapon) craftWeapon('sword'); });
+  if (wpBow)     wpBow.addEventListener('click',     () => { if (!placingWeapon) craftWeapon('bow'); });
+  if (wpArrow)   wpArrow.addEventListener('click',   () => { if (!placingWeapon) craftWeapon('arrow'); });
+  if (wpShield)  wpShield.addEventListener('click',  () => { if (!placingWeapon) craftWeapon('shield'); });
+  if (wpCatapult)wpCatapult.addEventListener('click', () => { if (!placingWeapon) craftWeapon('catapult'); });
+}
+
 // ---- boot ----
 bindWeaponCraft();
 renderWeapons();
