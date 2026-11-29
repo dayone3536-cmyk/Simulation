@@ -2,7 +2,7 @@
   // ---------- render ----------
   let started = false;
 
-﻿  // The lawn is Clash of Clans grass: a muted green-teal field covered in thousands of tiny
+  // The lawn is Clash of Clans grass: a muted green-teal field covered in thousands of tiny
   // blade strokes, drifting tonal clouds and soft sunlit tuft patches. That density is
   // hopeless as vector strokes (millions of vertices, rebuilt every load), so it is painted
   // once into a seamless canvas and repeated by a single TilingSprite clipped to the
@@ -10,7 +10,6 @@
   let grassTex = null;
   function grassTexture() {
     if (grassTex) return grassTex;
-    if (location.search.indexOf('flat') >= 0) { const c0 = document.createElement('canvas'); c0.width = c0.height = 64; const q = c0.getContext('2d'); q.fillStyle = '#4e8c60'; q.fillRect(0, 0, 64, 64); grassTex = PX.Texture.from(c0); grassTex.baseTexture.wrapMode = 1; return grassTex; }
     const S = 1024;                                  // texels; one texel = one world unit, so 1024 units per repeat
     const cv = document.createElement('canvas'); cv.width = cv.height = S;
     const g = cv.getContext('2d');
@@ -84,13 +83,13 @@
       for (let i = 0; i < n; i++) {
         const a = rnd() * 6.2832, d = Math.sqrt(rnd()) * R;
         const x = tx + Math.cos(a) * d, y = ty + Math.sin(a) * d * .8;
-        const light = rnd() < .58;
-        blade(x, y, rr(6, 14), rr(-.6, .6),
-          light ? '124,172,104' : '40,74,50',
-          light ? rr(.26, .50) : rr(.20, .38), rr(.9, 1.6));
+        const light = rnd() < .58, tall = rnd() < .22;
+        blade(x, y, tall ? rr(14, 24) : rr(6, 14), rr(-.6, .6),
+          light ? '128,176,106' : '38,72,48',
+          light ? rr(.30, .55) : rr(.22, .40), tall ? rr(1.4, 2.1) : rr(.9, 1.6));
       }
     }
-    for (let i = 0; i < 20000; i++) {                // loose blades between the tufts
+    for (let i = 0; i < 18000; i++) {                // loose blades between the tufts
       const light = rnd() < .5;
       blade(rnd() * S, rnd() * S, rr(4, 9), rr(-.7, .7),
         light ? '116,164,98' : '44,78,54',
