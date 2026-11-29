@@ -184,13 +184,12 @@
     if (f.groundTex) { f.groundTex.destroy(true); f.groundTex = null; }
     f.stalkC = null; f.stalkSprites = null;
     const fm = window.FARM_MODEL, rot = f.rot ? 1 : 0;
-    makeFarmTextures();
-    buildFarmGround(f);
     if (fm && fm.ready && fm.textures[rot] && fm.layouts[rot]) {
-      buildFarmModel(f);              // the Blender bed sits on the brown ground
-      buildFarmStanding(f, false);    // wheat and stones on top; the model brings its own border
+      buildFarmModel(f);              // the .glb IS the farm — nothing drawn on top
     } else {
-      buildFarmStanding(f);
+      makeFarmTextures();
+      buildFarmGround(f);
+      buildFarmStanding(f);           // full drawn fallback (ground + wheat + fence + stones)
     }
   }
   function destroyFarmVisual(f) {
@@ -232,7 +231,7 @@
   // bring in the Blender field model in the background; if it fails the drawn farm stays
   if (!window.FARM_MODEL) {
     const src = (document.currentScript && document.currentScript.src) || location.href;
-    import(new URL('16-farm-model.js?v=2', src).href)
+    import(new URL('16-farm-model.js?v=3', src).href)
       .catch(err => console.warn('Farm model could not be loaded; using the drawn farm art.', err));
   }
 

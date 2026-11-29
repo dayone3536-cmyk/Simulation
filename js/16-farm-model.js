@@ -1,8 +1,9 @@
 // ---------- the wheat-farm model: assets/farm.glb is a small Blender diorama, so it is
 // rendered once from the game's isometric angle and used as the farm's field art ----------
 // The GLB is loaded in the browser with three.js (from the same CDN family as Pixi).
-// The file holds three copies of the bed; we keep one, recolor its base plate to brown
-// soil, center it on the 5x2 field, then bake two sprites (rot 0 / rot 1).
+// The .glb holds several copies of the bed (Blender duplicates). We keep the largest
+// cluster — the real model — recolor its base plate to brown soil, center it on the
+// 5x2 field, then bake two sprites (rot 0 / rot 1). Scale is uniform, so nothing stretches.
 import * as THREE from 'https://esm.sh/three@0.170.0';
 import { GLTFLoader } from 'https://esm.sh/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
 
