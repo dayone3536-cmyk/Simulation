@@ -2,76 +2,118 @@
   // ---------- render ----------
   let started = false;
 
-  // The floor is painted grass: a flat green slab per 8x8 chunk, a few soft organic
-  // patches and sparse deterministic blades/pebbles. One Graphics per chunk replaces the
-  // old wall of atlas sprites; the chunk boxes still drive cullGround() exactly as before.
-  // The grass atlas itself stays loaded for other parts of the game.
-  function buildGround() {
-    const cols = WORLD_W / CELL, rows = WORLD_H / CELL, CK = 8;     // tiles are grouped 8x8 so whole groups off screen cost nothing
-    const BASE = 0x7cb342, LIGHT = 0xaed581, DARK = 0x558b2f, DEEP = 0x33691e, BLADE = 0x2e5d14, PEBBLE = 0x7e7b5e;
-    const hash = (a, b) => {                        // same grass every visit: no Math.random, no per-frame work
-      let h = (a * 374761393 + b * 668265263) | 0;
-      h = (h ^ (h >>> 13)) * 1274126177 | 0;
-      return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+﻿  // The lawn is Clash of Clans grass: a muted green-teal field covered in thousands of tiny
+  // blade strokes, drifting tonal clouds and soft sunlit tuft patches. That density is
+  // hopeless as vector strokes (millions of vertices, rebuilt every load), so it is painted
+  // once into a seamless canvas and repeated by a single TilingSprite clipped to the
+  // diamond of the map. Deterministic, so the lawn never changes between visits.
+  let grassTex = null;
+  function grassTexture() {
+    if (grassTex) return grassTex;
+    if (location.search.indexOf('flat') >= 0) { const c0 = document.createElement('canvas'); c0.width = c0.height = 64; const q = c0.getContext('2d'); q.fillStyle = '#4e8c60'; q.fillRect(0, 0, 64, 64); grassTex = PX.Texture.from(c0); grassTex.baseTexture.wrapMode = 1; return grassTex; }
+    const S = 1024;                                  // texels; one texel = one world unit, so 1024 units per repeat
+    const cv = document.createElement('canvas'); cv.width = cv.height = S;
+    const g = cv.getContext('2d');
+    let seed = 20261128;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) | 0; return (seed >>> 8) / 16777216; };
+    const rr = (a, b) => a + (b - a) * rnd();
+    // draw a shape nine times, but only the copies that actually reach past this tile
+    const wrap = (x, y, m, draw) => {
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        if ((dx < 0 && x > m) || (dx > 0 && x < S - m)) continue;
+        if ((dy < 0 && y > m) || (dy > 0 && y < S - m)) continue;
+        draw(dx * S, dy * S);
+      }
     };
-    for (let r0 = 0; r0 < rows; r0 += CK) for (let c0 = 0; c0 < cols; c0 += CK) {
-      const box = new PX.Container(), g = new PX.Graphics(); box.addChild(g);
-      const c1 = Math.min(cols, c0 + CK), r1 = Math.min(rows, r0 + CK);
-      const P = [
-        projX(c0 * CELL, r0 * CELL), projY(c0 * CELL, r0 * CELL),
-        projX(c1 * CELL, r0 * CELL), projY(c1 * CELL, r0 * CELL),
-        projX(c1 * CELL, r1 * CELL), projY(c1 * CELL, r1 * CELL),
-        projX(c0 * CELL, r1 * CELL), projY(c0 * CELL, r1 * CELL)
-      ];
-      let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-      for (let i = 0; i < P.length; i += 2) {
-        x0 = Math.min(x0, P[i]); x1 = Math.max(x1, P[i]);
-        y0 = Math.min(y0, P[i + 1]); y1 = Math.max(y1, P[i + 1]);
-      }
-      g.beginFill(BASE); g.drawPolygon(P); g.endFill();       // one solid slab, so the chunk has no internal seams
-      // bold organic patches in contrasting greens, each with a dark cartoon outline
-      for (let i = 0; i < 9; i++) {
-        const pc = c0 + .5 + hash(c0 + 37 * i, r0 + 7) * (c1 - c0 - 1);
-        const pr = r0 + .5 + hash(c0 + 3, r0 + 31 * i) * (r1 - r0 - 1);
-        const px = projX(pc * CELL, pr * CELL), py = projY(pc * CELL, pr * CELL);
-        const shade = i % 4;                            // 0 light, 1 dark, 2 deep, 3 base-bright
-        let col, a;
-        switch (shade) {
-          case 0: col = LIGHT; a = .52; break;          // bright sunlit tuft
-          case 1: col = DARK; a = .45; break;           // CoC accent green
-          case 2: col = DEEP; a = .40; break;           // shadowed clump
-          default: col = BASE; a = .34; break;
+    const blob = (cx, cy, R, col, a, squash) => {    // one irregular soft-edged clump, wrapped
+      const a1 = rnd() * 6.3, a2 = rnd() * 6.3, a3 = rnd() * 6.3;
+      wrap(cx, cy, R * 2, (ox, oy) => {
+        g.beginPath();
+        for (let k = 0; k <= 28; k++) {
+          const ang = k / 28 * Math.PI * 2;
+          const rad = R * (1 + .26 * Math.sin(ang * 2 + a1) + .16 * Math.sin(ang * 3 + a2) + .1 * Math.sin(ang * 5 + a3));
+          const px = cx + ox + Math.cos(ang) * rad, py = cy + oy + Math.sin(ang) * rad * squash;
+          k ? g.lineTo(px, py) : g.moveTo(px, py);
         }
-        const rx = (1.1 + hash(pc + 5, pr + i) * 1.9) * CELL;
-        g.beginFill(col, a); g.drawEllipse(px, py, rx, rx * .55); g.endFill();
-        g.lineStyle({ width: 1.6, color: 0x1b4313, alpha: .55, cap: 'round', join: 'round' });
-        g.drawEllipse(px, py, rx, rx * .55);
-        g.lineStyle({ width: 0, color: 0 });
-      }
-      g.beginFill(PEBBLE, .42);
-      for (let i = 0; i < 3; i++) {
-        const pc = c0 + Math.floor(hash(c0 + 19 * i, r0 + 7) * (c1 - c0));
-        const pr = r0 + Math.floor(hash(c0 + 3, r0 + 31 * i) * (r1 - r0));
-        const px = projX((pc + .2 + .6 * hash(pc, i + 5)) * CELL, (pr + .2 + .6 * hash(pr, i + 9)) * CELL);
-        const py = projY((pc + .2 + .6 * hash(pc, i + 5)) * CELL, (pr + .2 + .6 * hash(pr, i + 9)) * CELL);
-        const s = .7 + .5 * hash(pc + 11, pr + 17);
-        g.drawEllipse(px, py, 2.1 * s, 1.15 * s);
-      }
-      g.endFill();
-      const n = Math.max(8, Math.round((c1 - c0) * (r1 - r0) / 4));   // plenty of blades per chunk for a lively lawn
-      g.lineStyle({ width: 1.6, color: BLADE, alpha: .75, cap: 'round' });
-      for (let i = 0; i < n; i++) {
-        const c = c0 + Math.floor(hash(c0 * 131 + i, r0 * 197 + 11) * (c1 - c0));
-        const r = r0 + Math.floor(hash(c0 * 313 + i * 17, r0 * 271 + 7) * (r1 - r0));
-        const fx = c + .15 + .7 * hash(c * 911 + i, r * 53 + 5), fy = r + .15 + .7 * hash(c * 71 + r, i + 23);
-        const px = projX(fx * CELL, fy * CELL), py = projY(fx * CELL, fy * CELL), s = .9 + .6 * hash(c + 13, r + 29);
-        g.moveTo(px - 2.9 * s, py + .7); g.lineTo(px - 4.5 * s, py - 5.0 * s);
-        g.moveTo(px, py + 1.0); g.lineTo(px + .3 * s, py - 6.2 * s);
-        g.moveTo(px + 2.9 * s, py + .7); g.lineTo(px + 4.4 * s, py - 4.6 * s);
-      }
-      x0 -= 2; y0 -= 8; x1 += 2; y1 += 2;              // room for the little blades just past the chunk edge
-      groundL.addChild(box); groundChunks.push({ box, x0, y0, x1, y1 });
+        g.closePath(); g.fillStyle = 'rgba(' + col + ',' + a + ')'; g.fill();
+      });
+    };
+    g.fillStyle = '#4e8c60'; g.fillRect(0, 0, S, S);     // base: the muted green of the CoC lawn
+    // 1. very broad tonal drift: soft radial washes, so the field never looks machine-flat
+    for (let i = 0; i < 12; i++) {
+      const x = rnd() * S, y = rnd() * S, r = rr(180, 340), light = rnd() < .5;
+      const col = light ? '112,160,116' : '60,108,78';
+      wrap(x, y, r + 2, (ox, oy) => {
+        const gr = g.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r);
+        gr.addColorStop(0, 'rgba(' + col + ',' + (light ? .07 : .08) + ')');
+        gr.addColorStop(1, 'rgba(' + col + ',0)');
+        g.fillStyle = gr; g.fillRect(x + ox - r, y + oy - r, r * 2, r * 2);
+      });
     }
+    // 2. tuft patches and shaded hollows: clusters of small clumps rather than a few big
+    //    blobs, so the edges stay tuft-sized and dissolve into the blade grain
+    for (let t = 0; t < 95; t++) {
+      const cx = rnd() * S, cy = rnd() * S, R = rr(40, 105), n = 4 + Math.floor(rnd() * 6);
+      for (let i = 0; i < n; i++) {
+        const a = rnd() * 6.2832, d = Math.sqrt(rnd()) * R;
+        blob(cx + Math.cos(a) * d, cy + Math.sin(a) * d * .8, rr(14, 40), '94,140,62', rr(.10, .17), .85);
+      }
+    }
+    for (let t = 0; t < 70; t++) {
+      const cx = rnd() * S, cy = rnd() * S, R = rr(30, 85), n = 3 + Math.floor(rnd() * 5);
+      for (let i = 0; i < n; i++) {
+        const a = rnd() * 6.2832, d = Math.sqrt(rnd()) * R;
+        blob(cx + Math.cos(a) * d, cy + Math.sin(a) * d * .8, rr(12, 34), '50,88,54', rr(.09, .15), .85);
+      }
+    }
+    // 3. the blades: short curved strokes gathered into tufts, so the lawn has CoC's clumped
+    //    hand-painted grain instead of an even noise field
+    g.lineCap = 'round';
+    const blade = (x, y, len, ang, col, a, w) => {
+      const bend = rr(-.5, .5);
+      const ex = x + Math.sin(ang) * len, ey = y - Math.cos(ang) * len;
+      const mx = x + Math.sin(ang + bend) * len * .55, my = y - Math.cos(ang + bend) * len * .55;
+      g.strokeStyle = 'rgba(' + col + ',' + a.toFixed(2) + ')'; g.lineWidth = w;
+      wrap(x, y, len + 5, (ox, oy) => {
+        g.beginPath(); g.moveTo(x + ox, y + oy);
+        g.quadraticCurveTo(mx + ox, my + oy, ex + ox, ey + oy); g.stroke();
+      });
+    };
+    for (let t = 0; t < 900; t++) {                  // tufts
+      const tx = rnd() * S, ty = rnd() * S, R = rr(8, 28), n = 14 + Math.floor(rnd() * 26);
+      for (let i = 0; i < n; i++) {
+        const a = rnd() * 6.2832, d = Math.sqrt(rnd()) * R;
+        const x = tx + Math.cos(a) * d, y = ty + Math.sin(a) * d * .8;
+        const light = rnd() < .58;
+        blade(x, y, rr(6, 14), rr(-.6, .6),
+          light ? '124,172,104' : '40,74,50',
+          light ? rr(.26, .50) : rr(.20, .38), rr(.9, 1.6));
+      }
+    }
+    for (let i = 0; i < 20000; i++) {                // loose blades between the tufts
+      const light = rnd() < .5;
+      blade(rnd() * S, rnd() * S, rr(4, 9), rr(-.7, .7),
+        light ? '116,164,98' : '44,78,54',
+        light ? rr(.20, .36) : rr(.16, .30), rr(.9, 1.5));
+    }
+    grassTex = PX.Texture.from(cv);
+    grassTex.baseTexture.wrapMode = (PX.WRAP_MODE && PX.WRAP_MODE.REPEAT) || 1;
+    return grassTex;
+  }
+  function buildGround() {
+    const x0 = -WORLD_H * IX, y0 = 0;                       // bounding box of the projected map diamond
+    const w = (WORLD_W + WORLD_H) * IX, h = (WORLD_W + WORLD_H) * IY;
+    const lawn = new PX.TilingSprite(grassTexture(), w, h);
+    lawn.position.set(x0, y0);
+    const mask = new PX.Graphics();
+    mask.beginFill(0xffffff);
+    mask.drawPolygon([
+      projX(0, 0), projY(0, 0), projX(WORLD_W, 0), projY(WORLD_W, 0),
+      projX(WORLD_W, WORLD_H), projY(WORLD_W, WORLD_H), projX(0, WORLD_H), projY(0, WORLD_H)
+    ]);
+    mask.endFill();
+    groundL.addChild(lawn); groundL.addChild(mask);
+    lawn.mask = mask;                                       // keeps the grass inside the diamond, as the chunks did
   }
   const groundChunks = [];
   function cullGround() {
@@ -389,16 +431,15 @@
     updateVillagerSprites(time);
     const pos = drag || home, R = homeRectP(pos.c, pos.r), lift = drag ? 10 : 0;
     homeSpr.position.set(R.x, R.y - lift); homeSpr.width = R.w; homeSpr.height = R.h; homeSpr.alpha = drag ? .94 : 1;
-    // compact dark-green patch around every structure (Clash of Clans style), 1 tile tight around each footprint
+    // soft worn-lawn patch under every structure: no outline, just grass pressed a shade
+    // darker, so the footprint reads without a cartoon border on the painted lawn
     if (structureDarkG) {
       structureDarkG.clear();
-       const DARK = 0x3a7d1e, PAD = 1;
+      const DARK = 0x466b57, PAD = 1;
       const draw = (c, r, cols, rows) => {
         const c0 = c - PAD, r0 = r - PAD, c1 = c + cols + PAD, r1 = r + rows + PAD;
         const P = [projX(c0 * CELL, r0 * CELL), projY(c0 * CELL, r0 * CELL), projX(c1 * CELL, r0 * CELL), projY(c1 * CELL, r0 * CELL), projX(c1 * CELL, r1 * CELL), projY(c1 * CELL, r1 * CELL), projX(c0 * CELL, r1 * CELL), projY(c0 * CELL, r1 * CELL)];
-        structureDarkG.beginFill(DARK, .55); structureDarkG.drawPolygon(P); structureDarkG.endFill();
-        structureDarkG.lineStyle({ width: 2.2 / zoom, color: 0x144a0a, alpha: .75, join: 'round' });
-        structureDarkG.drawPolygon(P);
+        structureDarkG.beginFill(DARK, .26); structureDarkG.drawPolygon(P); structureDarkG.endFill();
       };
       const pos = drag || home;
       draw(pos.c, pos.r, HOME_N, HOME_N);
