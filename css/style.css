@@ -386,6 +386,26 @@ canvas.rot.flip { transform: rotate(-90deg) translateX(-100%); }
 }
 #toast.on { opacity: 1; transform: translate(-50%, 0); }
 
+/* ---------- build panel tabs ---------- */
+.bp-tabs {
+  display: flex; gap: 6px; margin: 12px 0 4px -2px; border-bottom: 1px solid var(--line-mid); padding-bottom: 8px;
+}
+.bp-tab {
+  flex: none; border: 0; border-radius: 0; padding: 8px 14px; margin-bottom: -1px;
+  border-bottom: 3px solid transparent;
+  background: rgba(255,255,255,.04); color: var(--muted);
+  font: 700 11px/1 var(--font-ui); letter-spacing: .12em; text-transform: uppercase;
+  cursor: pointer; transition: color .18s ease, background .18s ease, border-color .18s ease;
+}
+.bp-tab:hover { color: var(--ink); background: rgba(255,255,255,.08); }
+.bp-tab.active { color: var(--ink); background: var(--surface-hi); border-bottom-color: var(--gold); }
+.bp-tab:not(.active) { opacity: .85; }
+
+.bp-section { margin-top: 10px; }
+.bp-section.hidden { display: none; }
+
+/* weapon card: tighter than a building card, shows cost + craft button */
+.bcard .bm small { color: var(--mixed-cost, var(--muted)); }
 /* ---------- build panel ---------- */
 #buildpanel {
   display: none;
