@@ -56,8 +56,13 @@
   <div id="buildpanel" aria-hidden="true">
     <div class="bp-head">
       <div class="bp-copy"><span class="eyebrow">Construction</span><div class="bt">Build</div><p class="bp-sub">Shape the clearing into a home.</p></div>
+      <div class="bp-tabs">
+        <button class="bp-tab active" id="tabBuildings" type="button" aria-pressed="true">Buildings</button>
+        <button class="bp-tab" id="tabWeapons" type="button" aria-pressed="false">Weapons</button>
+      </div>
       <button id="buildClose" class="x" type="button" aria-label="Close" data-ic="cross"></button>
     </div>
+    <div class="bp-section" id="sectionBuildings">
     <div class="bcard">
       <span class="bi" data-ic="wheat"></span>
       <div class="bm"><b>Wheat Farm</b><small id="farmInfo"></small></div>
@@ -68,6 +73,34 @@
       <span class="bi"><svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="52" rx="24" ry="5" fill="#2a1608" opacity=".26"/><rect x="8" y="45" width="16" height="10" rx="3" fill="#5a3a1c" stroke="#3a220c" stroke-width="1.5"/><rect x="8" y="42" width="16" height="6" rx="2" fill="#7a4a22" stroke="#3a220c" stroke-width="1.2"/><circle cx="22" cy="47" r="2.5" fill="#c79a5e" stroke="#3a220c" stroke-width="1"/><rect x="17" y="30" width="30" height="22" rx="3" fill="#8b5a2b" stroke="#3a220c" stroke-width="2"/><path d="M9 32L32 14L55 32z" fill="#a8742f" stroke="#3a220c" stroke-width="2" stroke-linejoin="round"/><path d="M32 14L9 32M32 14L55 32" stroke="#5a3417" stroke-width="1.5" opacity=".7" fill="none"/><rect x="28" y="40" width="8" height="12" rx="1.5" fill="#3a220c" stroke="#241608" stroke-width="1.5"/><circle cx="32" cy="44" r="1.5" fill="#c79a5e"/><rect x="21" y="34" width="6" height="6" rx="1" fill="#ffd36b" stroke="#4a2c0e" stroke-width="1.2"/><rect x="37" y="34" width="6" height="6" rx="1" fill="#ffd36b" stroke="#4a2c0e" stroke-width="1.2"/></svg></span>
       <div class="bm"><b>Woodcutter Hut</b><small id="hutInfo"></small></div>
       <button id="hutBuy"></button>
+    </div>
+    </div>
+    <div class="bp-section hidden" id="sectionWeapons">
+    <div class="bcard">
+      <span class="bi" data-ic="sword"></span>
+      <div class="bm"><b>Sword</b><small>Melee weapon &middot; 4 wood &middot; 20g</small></div>
+      <button id="weaponBuySword"></button>
+    </div>
+    <div class="bcard">
+      <span class="bi" data-ic="bow"></span>
+      <div class="bm"><b>Bow</b><small>Ranged weapon &middot; 6 wood &middot; 35g</small></div>
+      <button id="weaponBuyBow"></button>
+    </div>
+    <div class="bcard">
+      <span class="bi" data-ic="arrow"></span>
+      <div class="bm"><b>Arrows (5)</b><small>Ammo &middot; 2 wood &middot; 5g</small></div>
+      <button id="weaponBuyArrow"></button>
+    </div>
+    <div class="bcard">
+      <span class="bi" data-ic="shield"></span>
+      <div class="bm"><b>Shield</b><small>Defense &middot; 5 wood &middot; 25g</small></div>
+      <button id="weaponBuyShield"></button>
+    </div>
+    <div class="bcard">
+      <span class="bi" data-ic="catapult"></span>
+      <div class="bm"><b>Catapult</b><small>Siege &middot; 12 wood &middot; 80g &middot; place on map</small></div>
+      <button id="weaponBuyCatapult"></button>
+    </div>
     </div>
   </div>
 
@@ -180,6 +213,8 @@
 <script src="js/11-wood.js?v=7"></script>
 
 <script src="js/12-jobs.js?v=7"></script>
+
+<script src="js/13-weapons.js?v=1"></script>
 
 <script src="js/14-woodcutter-hut.js?v=8"></script>
 
