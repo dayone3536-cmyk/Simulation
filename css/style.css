@@ -307,7 +307,7 @@ canvas.rot.flip { transform: rotate(-90deg) translateX(-100%); }
   bottom: calc(16px + env(safe-area-inset-bottom));
   pointer-events: auto;
   width: 84px; height: 84px;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  display: grid; place-items: center;
   border: 1px solid #ffe6a6; border-radius: 25px;
   background: linear-gradient(180deg, #ffe7a4 0%, #f2c05c 50%, #e2a232 100%);
   box-shadow:
@@ -319,41 +319,39 @@ canvas.rot.flip { transform: rotate(-90deg) translateX(-100%); }
   cursor: pointer; -webkit-tap-highlight-color: transparent;
   transition: transform .14s ease, filter .18s ease, box-shadow .18s ease;
 }
-#buildbtn .btn-art { width: 40px; height: 40px; display: block; filter: drop-shadow(0 1px 1px rgba(80,40,0,.18)); }
+#buildbtn .btn-art { width: 46px; height: 46px; display: block; filter: drop-shadow(0 1px 1px rgba(80,40,0,.18)); }
 #buildbtn .btn-art svg { width: 100%; height: 100%; display: block; }
-#buildbtn .btn-label { font: 800 11.5px/1 var(--font-ui); letter-spacing: .03em; }
 #buildbtn:hover { filter: brightness(1.05); transform: translateY(-1px); }
 #buildbtn:active, #buildbtn.open { transform: translateY(5px); box-shadow: 0 1px 0 #8f5f13, 0 6px 14px -8px rgba(0,0,0,.8); }
 
+/* market: one small icon tile stacked above the build button */
 #tradebtn {
   position: absolute;
-  right: calc(112px + env(safe-area-inset-right));
-  bottom: calc(16px + env(safe-area-inset-bottom));
+  right: calc(16px + env(safe-area-inset-right));
+  bottom: calc(110px + env(safe-area-inset-bottom));
   pointer-events: auto;
-  min-width: 124px; height: 84px;
-  padding: 0 20px 0 14px;
-  display: flex; align-items: center; justify-content: center; gap: 9px;
-  border: 1px solid var(--line-mid); border-radius: 25px;
+  width: 56px; height: 56px;
+  padding: 0;
+  display: grid; place-items: center;
+  border: 1px solid var(--line-mid); border-radius: 18px;
   background:
     radial-gradient(120% 120% at 30% 0%, rgba(255, 230, 166, .16), rgba(255, 230, 166, 0) 62%),
     linear-gradient(180deg, rgba(58, 46, 30, .96), rgba(24, 19, 13, .97));
   box-shadow:
     0 1px 0 rgba(255,241,204,.16) inset,
-    0 5px 0 rgba(8, 6, 3, .55),
-    0 16px 26px -12px rgba(0,0,0,.8);
+    0 4px 0 rgba(8, 6, 3, .55),
+    0 14px 24px -12px rgba(0,0,0,.8);
   color: var(--ink);
-  font: 700 14px/1 var(--font-ui);
-  letter-spacing: .01em;
   cursor: pointer; -webkit-tap-highlight-color: transparent;
   transition: transform .14s ease, border-color .2s ease, background .2s ease, box-shadow .2s ease;
 }
-#tradebtn .ico { width: 32px; height: 32px; flex: none; filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
-#tradebtn .btn-label { font-family: var(--font-display); font-size: 16px; letter-spacing: .02em; }
+#tradebtn .ico { width: 30px; height: 30px; display: block; flex: none; filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
+#tradebtn .ico svg { width: 100%; height: 100%; display: block; }
 #tradebtn:hover { border-color: var(--line-strong); background: linear-gradient(180deg, rgba(72, 57, 37, .97), rgba(32, 25, 16, .97)); }
-#tradebtn:active, #tradebtn.open { transform: translateY(4px); box-shadow: 0 1px 0 rgba(8,6,3,.55); }
+#tradebtn:active, #tradebtn.open { transform: translateY(3px); box-shadow: 0 1px 0 rgba(8,6,3,.55); }
 #tradebtn.hot {
   border-color: #ffd98a;
-  box-shadow: 0 0 0 1px rgba(255, 210, 110, .45), 0 0 24px rgba(255, 200, 80, .28), 0 5px 0 rgba(8, 6, 3, .55), 0 16px 26px -12px rgba(0,0,0,.8);
+  box-shadow: 0 0 0 1px rgba(255, 210, 110, .45), 0 0 24px rgba(255, 200, 80, .28), 0 4px 0 rgba(8, 6, 3, .55), 0 14px 24px -12px rgba(0,0,0,.8);
 }
 #tradebtn.hot::after {
   content: ''; position: absolute; top: -4px; right: -4px; width: 12px; height: 12px;
@@ -393,10 +391,10 @@ canvas.rot.flip { transform: rotate(-90deg) translateX(-100%); }
   display: none;
   position: absolute;
   right: calc(14px + env(safe-area-inset-right));
-  bottom: calc(116px + env(safe-area-inset-bottom));
+  bottom: calc(178px + env(safe-area-inset-bottom));
   width: 366px;
   max-width: calc(100% - 28px);
-  max-height: calc(100% - 128px - env(safe-area-inset-bottom));
+  max-height: calc(100% - 190px - env(safe-area-inset-bottom));
   overflow-y: auto; overscroll-behavior: contain;
   padding: 18px;
   pointer-events: auto;
@@ -520,10 +518,10 @@ canvas.rot.flip { transform: rotate(-90deg) translateX(-100%); }
   display: none;
   position: absolute;
   right: calc(14px + env(safe-area-inset-right));
-  bottom: calc(116px + env(safe-area-inset-bottom));
+  bottom: calc(178px + env(safe-area-inset-bottom));
   width: 378px;
   max-width: calc(100% - 28px);
-  max-height: calc(100% - 128px - env(safe-area-inset-bottom));
+  max-height: calc(100% - 190px - env(safe-area-inset-bottom));
   overflow-y: auto; overscroll-behavior: contain;
   padding: 0;
   pointer-events: auto;
@@ -662,10 +660,10 @@ canvas.rot.flip { transform: rotate(-90deg) translateX(-100%); }
   display: none;
   position: absolute;
   right: calc(14px + env(safe-area-inset-right));
-  bottom: calc(116px + env(safe-area-inset-bottom));
+  bottom: calc(178px + env(safe-area-inset-bottom));
   width: 378px;
   max-width: calc(100% - 28px);
-  max-height: calc(100% - 128px - env(safe-area-inset-bottom));
+  max-height: calc(100% - 190px - env(safe-area-inset-bottom));
   overflow-y: auto; overscroll-behavior: contain;
   contain: layout paint style; will-change: transform;
   padding: 18px;
@@ -812,15 +810,15 @@ canvas.rot.flip { transform: rotate(-90deg) translateX(-100%); }
   .pill-copy small, .gold-copy small { font-size: 8px; }
 
   #buildbtn { width: 76px; height: 76px; border-radius: 23px; right: calc(12px + env(safe-area-inset-right)); bottom: calc(12px + env(safe-area-inset-bottom)); }
-  #buildbtn .btn-art { width: 34px; height: 34px; }
-  #tradebtn { right: calc(98px + env(safe-area-inset-right)); bottom: calc(12px + env(safe-area-inset-bottom)); min-width: 108px; height: 76px; border-radius: 23px; }
+  #buildbtn .btn-art { width: 40px; height: 40px; }
+  #tradebtn { right: calc(12px + env(safe-area-inset-right)); bottom: calc(98px + env(safe-area-inset-bottom)); width: 52px; height: 52px; border-radius: 17px; }
   #tradebtn .ico { width: 28px; height: 28px; }
 
   #tradepanel, #homepanel, #buildpanel {
     right: calc(10px + env(safe-area-inset-right));
-    bottom: calc(102px + env(safe-area-inset-bottom));
+    bottom: calc(162px + env(safe-area-inset-bottom));
     width: min(378px, calc(100% - 20px));
-    max-height: calc(100% - 114px - env(safe-area-inset-bottom));
+    max-height: calc(100% - 174px - env(safe-area-inset-bottom));
   }
   #hint { left: calc(14px + env(safe-area-inset-left)); bottom: calc(102px + env(safe-area-inset-bottom)); max-width: min(62vw, 320px); font-size: 10.5px; padding: 8px 12px; }
 }
@@ -841,8 +839,9 @@ canvas.rot.flip { transform: rotate(-90deg) translateX(-100%); }
   #villagechip .vc-mark { width: 32px; height: 32px; border-radius: 10px; }
   #villagechip .vc-copy small { display: none; }
   #buildbtn { width: 68px; height: 68px; border-radius: 20px; bottom: calc(10px + env(safe-area-inset-bottom)); }
-  #buildbtn .btn-art { width: 30px; height: 30px; }
-  #tradebtn { height: 68px; min-width: 106px; border-radius: 20px; bottom: calc(10px + env(safe-area-inset-bottom)); right: calc(88px + env(safe-area-inset-right)); }
+  #buildbtn .btn-art { width: 36px; height: 36px; }
+  #tradebtn { width: 48px; height: 48px; border-radius: 16px; bottom: calc(86px + env(safe-area-inset-bottom)); right: calc(10px + env(safe-area-inset-right)); }
+  #tradebtn .ico { width: 26px; height: 26px; }
   #topright { top: calc(8px + env(safe-area-inset-top)); }
   .pill, #goldbar { height: 40px; }
   .pill { padding: 4px 13px 4px 4px; }
@@ -852,8 +851,8 @@ canvas.rot.flip { transform: rotate(-90deg) translateX(-100%); }
   #goldbar { min-width: 92px; }
 
   #tradepanel, #homepanel, #buildpanel {
-    bottom: calc(92px + env(safe-area-inset-bottom));
-    max-height: calc(100% - 100px - env(safe-area-inset-bottom));
+    bottom: calc(146px + env(safe-area-inset-bottom));
+    max-height: calc(100% - 158px - env(safe-area-inset-bottom));
     padding: 14px;
   }
   #tradepanel { padding: 0; }

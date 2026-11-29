@@ -4,7 +4,9 @@
     villager: ART.icon('villager'),
     check: ART.icon('check'),
     cross: ART.icon('cross'),
-    wheat: ART.icon('wheat')
+    wheat: ART.icon('wheat'),
+    build: ART.icon('build'),
+    trade: ART.icon('trade')
   };
   document.querySelectorAll("[data-ic]").forEach(e => { e.innerHTML = ICON[e.dataset.ic]; });
 

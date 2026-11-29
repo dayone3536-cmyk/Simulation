@@ -7,7 +7,7 @@
   const HUT_OFFLINE_CAP_MS = 12 * 60 * 60 * 1000;
   const HUT_MS_PER_OFFLINE_TREE = 3600000 / HUT_OFFLINE_TREES_PER_HOUR;
   const HUT_SAVE_KEY = 'woodcutterHut';
-  const HUT_ICON = '<svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="53" rx="23" ry="6" fill="#2a1608" opacity=".28"/><rect x="11" y="26" width="42" height="26" rx="4" fill="#8b5a2b" stroke="#3a220c" stroke-width="2.5"/><path d="M7 27L32 9l25 18z" fill="#a8742f" stroke="#3a220c" stroke-width="2.5" stroke-linejoin="round"/><path d="M33 10v17M8 27h48" stroke="#5a3417" stroke-width="1.6" opacity=".65"/><rect x="27" y="35" width="10" height="17" rx="1.5" fill="#4a2c12" stroke="#2e1608" stroke-width="1.8"/><rect x="16" y="33" width="7" height="7" rx="1" fill="#ffd36b" stroke="#4a2c0e" stroke-width="1.2"/><rect x="42" y="33" width="7" height="7" rx="1" fill="#ffd36b" stroke="#4a2c0e" stroke-width="1.2"/><path d="M48 49l9-15" stroke="#6b4519" stroke-width="4.5" stroke-linecap="round"/><path d="M53 37l8-5 4 7-8 5z" fill="#c9d2da" stroke="#3f4852" stroke-width="1.6" stroke-linejoin="round"/><rect x="9" y="50" width="20" height="7" rx="3.5" fill="#7a4a22" stroke="#3a220c" stroke-width="1.6"/><ellipse cx="28" cy="53.5" rx="3.5" ry="4" fill="#c79a5e" stroke="#3a220c" stroke-width="1.2"/></svg>';
+  const HUT_ICON = '<svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="52" rx="24" ry="5" fill="#2a1608" opacity=".26"/><rect x="8" y="45" width="16" height="10" rx="3" fill="#5a3a1c" stroke="#3a220c" stroke-width="1.5"/><rect x="8" y="42" width="16" height="6" rx="2" fill="#7a4a22" stroke="#3a220c" stroke-width="1.2"/><circle cx="22" cy="47" r="2.5" fill="#c79a5e" stroke="#3a220c" stroke-width="1"/><rect x="17" y="30" width="30" height="22" rx="3" fill="#8b5a2b" stroke="#3a220c" stroke-width="2"/><path d="M9 32L32 14L55 32z" fill="#a8742f" stroke="#3a220c" stroke-width="2" stroke-linejoin="round"/><path d="M32 14L9 32M32 14L55 32" stroke="#5a3417" stroke-width="1.5" opacity=".7" fill="none"/><rect x="28" y="40" width="8" height="12" rx="1.5" fill="#3a220c" stroke="#241608" stroke-width="1.5"/><circle cx="32" cy="44" r="1.5" fill="#c79a5e"/><rect x="21" y="34" width="6" height="6" rx="1" fill="#ffd36b" stroke="#4a2c0e" stroke-width="1.2"/><rect x="37" y="34" width="6" height="6" rx="1" fill="#ffd36b" stroke="#4a2c0e" stroke-width="1.2"/></svg>';
 
   const hutWoodPerTree = () => (typeof WOOD_PER_TREE === 'number' ? WOOD_PER_TREE : 3);
   const hutTreesPerHour = () => HUT_OFFLINE_TREES_PER_HOUR * hutWoodPerTree();
@@ -206,31 +206,47 @@
     if (!woodHut.owned || typeof farmL === 'undefined') return;
     if (!hutArt) hutArt = farmL.addChild(new PX.Container());
     placeHutArt();
-    if (hutArtBuilt) return;                 // geometry is static; moving only repositions the container
+    if (hutArtBuilt) return;
     hutArtBuilt = true;
     const g = hutArt.addChild(new PX.Graphics());
-    g.beginFill(0x000000, .18); g.drawEllipse(0, 8, 70, 24); g.endFill();
-    // stacked logs beside the hut
+    // shadow
+    g.beginFill(0x000000, .18); g.drawEllipse(0, 10, 86, 26); g.endFill();
+    // stacked firewood beside the hut
     for (let i = 0; i < 3; i++) {
-      const yy = 0 - i * 6, w = 42 - i * 5;
-      g.beginFill(0x3a220c); g.drawRoundedRect(-62, yy + 2, w, 8, 4); g.endFill();
-      g.beginFill(i % 2 ? 0x7a4a22 : 0x8b5a2b); g.drawRoundedRect(-62, yy, w, 9, 4.5); g.endFill();
-      g.beginFill(0xc79a5e); g.drawEllipse(-62 + w - 4, yy + 4.5, 5, 4); g.endFill();
+      const yy = 0 - i * 7, w = 46 - i * 6;
+      g.beginFill(0x3a220c); g.drawRoundedRect(-68, yy + 3, w, 9, 4.5); g.endFill();
+      g.beginFill(i % 2 ? 0x7a4a22 : 0x8b5a2b); g.drawRoundedRect(-68, yy, w, 10, 5); g.endFill();
+      g.beginFill(0xc79a5e); g.drawEllipse(-68 + w - 4, yy + 5, 6, 5); g.endFill();
     }
-    // timber walls, roof and a warm window
-    g.beginFill(0x5a3a1c); g.drawRoundedRect(-32, -38, 64, 46, 7); g.endFill();
-    g.beginFill(0x8b5a2b); g.drawRoundedRect(-29, -34, 58, 40, 5); g.endFill();
-    g.beginFill(0x2a1708); g.drawRoundedRect(-10, -24, 20, 31, 4); g.endFill();
-    g.beginFill(0xffd36b); g.drawRoundedRect(16, -22, 9, 9, 2); g.endFill();
-    g.beginFill(0xc08a4a); g.drawPolygon([-44, -38, 0, -72, 44, -38]); g.endFill();
-    g.beginFill(0x7a4a22); g.drawPolygon([-38, -39, 0, -67, 38, -39]); g.endFill();
-    g.lineStyle({ width: 2.2, color: 0x5a3417, join: 'round' }); g.moveTo(-44, -38); g.lineTo(0, -72); g.lineTo(44, -38);
-    g.lineStyle(0); g.beginFill(0x6b4519); g.drawRect(18, -72, 7, 13); g.endFill();
-    // stump + axe at the front
-    g.beginFill(0x4a2c0e); g.drawRoundedRect(40, 4, 18, 15, 4); g.endFill();
-    g.beginFill(0x8a5a2f); g.drawRoundedRect(41, 3, 16, 6, 3); g.endFill();
-    g.lineStyle({ width: 3, color: 0x6b4519, cap: 'round' }); g.moveTo(49, 5); g.lineTo(58, -13);
-    g.lineStyle({ width: 1.5, color: 0x2f1d0c }); g.moveTo(53, -8); g.lineTo(63, -8);
+    // log walls
+    g.beginFill(0x5a3a1c); g.drawRoundedRect(-34, -40, 68, 48, 8); g.endFill();
+    g.beginFill(0x8b5a2b); g.drawRoundedRect(-30, -36, 60, 42, 6); g.endFill();
+    for (let yy = -32; yy <= 4; yy += 10) {
+      g.lineStyle({ width: 1.4, color: 0x4a2c0e, cap: 'round', join: 'round' });
+      g.moveTo(-30, yy); g.lineTo(30, yy);
+      g.lineStyle(0);
+    }
+    // door
+    g.beginFill(0x3a220c); g.drawRoundedRect(-10, -20, 20, 32, 4); g.endFill();
+    g.beginFill(0x4a2c0e); g.drawRoundedRect(-9, -19, 18, 30, 3); g.endFill();
+    g.beginFill(0xffd36b); g.drawCircle(6, -10, 2.5); g.endFill();
+    // windows
+    g.beginFill(0xffd36b); g.drawRoundedRect(-24, -24, 10, 10, 2); g.endFill();
+    g.beginFill(0xffe9c0); g.drawRoundedRect(-23, -23, 8, 8, 1.5); g.endFill();
+    g.beginFill(0xffd36b); g.drawRoundedRect(14, -24, 10, 10, 2); g.endFill();
+    g.beginFill(0xffe9c0); g.drawRoundedRect(15, -23, 8, 8, 1.5); g.endFill();
+    // roof
+    g.lineStyle({ width: 2.6, color: 0x5a3417, join: 'round', cap: 'round' });
+    g.moveTo(-44, -36); g.lineTo(0, -70); g.lineTo(44, -36);
+    g.lineStyle(0);
+    g.beginFill(0xa8742f); g.drawPolygon([-44, -36, 0, -70, 44, -36]); g.endFill();
+    g.beginFill(0x7a4a22); g.drawPolygon([-38, -38, 0, -65, 38, -38]); g.endFill();
+    g.beginFill(0x6b4519); g.drawRect(20, -70, 8, 14); g.endFill();           // chimney
+    // chopping block + axe at the front
+    g.beginFill(0x4a2c0e); g.drawRoundedRect(42, 4, 20, 16, 4); g.endFill();
+    g.beginFill(0x8a5a2f); g.drawRoundedRect(43, 3, 18, 7, 3.5); g.endFill();
+    g.lineStyle({ width: 3, color: 0x6b4519, cap: 'round' }); g.moveTo(53, 5); g.lineTo(62, -14);
+    g.lineStyle({ width: 1.6, color: 0x2f1d0c }); g.moveTo(57, -11); g.lineTo(67, -11);
   }
 
   function drawHutStumps() {
