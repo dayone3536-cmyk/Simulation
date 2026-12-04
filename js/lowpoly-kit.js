@@ -393,6 +393,11 @@
     return { body: s + dressing(o, u0, v0, u1, v1, 23), x0: 0, y0: 20, w: 460, h: 440 };
   }
 
+  function faceArt() {
+    const s = '<polygon points="160,30 240,140 160,250 80,140" fill="#8FB45C"/><polygon points="80,140 160,250 160,260 80,250" fill="#5D803B"/><polygon points="130,90 150,90 150,110 130,110" fill="#E4D4B3"/><polygon points="170,90 190,90 190,110 170,110" fill="#E4D4B3"/><polygon points="135,95 145,95 145,105 135,105" fill="#6B4424"/><polygon points="175,95 185,95 185,105 175,105" fill="#6B4424"/><polygon points="150,110 170,130 170,150 150,150" fill="#E4D4B3"/><polygon points="150,130 160,170 170,170 170,150" fill="#5D803B"/><polygon points="140,170 180,170 180,190 140,190" fill="#6F4C2A"/><polygon points="150,180 170,180 170,190 150,190" fill="#5D803B"/><polygon points="80,250 160,260 160,270 80,270" fill="#5D803B"/><polygon points="100,70 140,70 140,90 100,90" fill="#D3A348"/><polygon points="200,80 220,120 220,140 200,140" fill="#9C9380"/><polygon points="205,85 215,100 215,115 205,115" fill="#BBB2A0"/>';
+    return { body: s, x0: 0, y0: 80, w: 320, h: 280 };
+  }
+
   // ---------- wheat farm ----------
   function fenceLine(o, a, b, z, h, step, fill) {
     const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -508,9 +513,13 @@
     hut: {
       name: 'Woodcutter Hut', foot: '2 × 2', role: 'Production · wood',
       note: 'Stacked log courses, cut ends, woodpile and chopping block. Small but readable.'
+    },
+    face: {
+      name: 'Low-poly Face', foot: '1 x 1', role: 'Character expression',
+      note: 'Low-poly placeholder face for character prototyping. 1x1 grid footprint.'
     }
   };
-  const BUILDERS = { cabin: () => house('cabin'), manor: () => house('manor'), farm, hut };
+  const BUILDERS = { cabin: () => house('cabin'), manor: () => house('manor'), farm, hut, face: () => faceArt() };
   const cache = {};
 
   function art(kind) {
