@@ -9,6 +9,15 @@
   }
   const TUNIC = ['#c8553d', '#3f7cac', '#6a994e', '#e0a030', '#8e5ea2', '#d98880', '#2a9d8f', '#e76f51', '#4f6fb3', '#b5651d'];
   const SKIN = ['#f6d2b0', '#ecbf92', '#c98f63', '#8d5a3b'], HAIR = ['#3b2415', '#7a4a21', '#d9a441', '#1f1f1f', '#a63d2a'];
+
+// Low-poly face models for villagers - each gets a unique face from the lowpoly kit
+const VILLAGER_FACE_SVGs = [
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 80 320 280" role="img" aria-label="Villager Face 1"><polygon points="160,30 240,140 160,250 80,140" fill="#8FB45C"/><polygon points="80,140 160,250 160,260 80,250" fill="#5D803B"/><polygon points="130,90 150,90 150,110 130,110" fill="#E4D4B3"/><polygon points="170,90 190,90 190,110 170,110" fill="#E4D4B3"/><polygon points="135,95 145,95 145,105 135,105" fill="#6B4424"/><polygon points="175,95 185,95 185,105 175,105" fill="#6B4424"/><polygon points="150,110 170,130 170,150 150,150" fill="#E4D4B3"/><polygon points="150,130 160,170 170,170 170,150" fill="#5D803B"/><polygon points="140,170 180,170 180,190 140,190" fill="#6F4C2A"/><polygon points="150,180 170,180 170,190 150,190" fill="#5D803B"/><polygon points="80,250 160,260 160,270 80,270" fill="#5D803B"/><polygon points="100,70 140,70 140,90 100,90" fill="#D3A348"/><polygon points="200,80 220,120 220,140 200,140" fill="#9C9380"/><polygon points="205,85 215,100 215,115 205,115" fill="#BBB2A0"/></svg>',
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 80 320 280" role="img" aria-label="Villager Face 2"><polygon points="160,30 240,140 160,250 80,140" fill="#D3A348"/><polygon points="80,140 160,250 160,260 80,250" fill="#AE7C2F"/><polygon points="130,90 150,90 150,110 130,110" fill="#E4D4B3"/><polygon points="170,90 190,90 190,110 170,110" fill="#E4D4B3"/><polygon points="135,95 145,95 145,105 135,105" fill="#6B4424"/><polygon points="175,95 185,95 185,105 175,105" fill="#6B4424"/><polygon points="150,110 170,130 170,150 150,150" fill="#E4D4B3"/><polygon points="150,130 160,170 170,170 170,150" fill="#5D803B"/><polygon points="140,170 180,170 180,190 140,190" fill="#6F4C2A"/><polygon points="150,180 170,180 170,190 150,190" fill="#5D803B"/><polygon points="80,250 160,260 160,270 80,270" fill="#5D803B"/><polygon points="100,70 140,70 140,90 100,90" fill="#D3A348"/><polygon points="200,80 220,120 220,140 200,140" fill="#9C9380"/><polygon points="205,85 215,100 215,115 205,115" fill="#BBB2A0"/></svg>',
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 80 320 280" role="img" aria-label="Villager Face 3"><polygon points="160,30 240,140 160,250 80,140" fill="#73994A"/><polygon points="80,140 160,250 160,260 80,250" fill="#5D803B"/><polygon points="130,90 150,90 150,110 130,110" fill="#E4D4B3"/><polygon points="170,90 190,90 190,110 170,110" fill="#E4D4B3"/><polygon points="135,95 145,95 145,105 135,105" fill="#6B4424"/><polygon points="175,95 185,95 185,105 175,105" fill="#6B4424"/><polygon points="150,110 170,130 170,150 150,150" fill="#E4D4B3"/><polygon points="150,130 160,170 170,170 170,150" fill="#5D803B"/><polygon points="140,170 180,170 180,190 140,190" fill="#6F4C2A"/><polygon points="150,180 170,180 170,190 150,190" fill="#5D803B"/><polygon points="80,250 160,260 160,270 80,270" fill="#5D803B"/><polygon points="100,70 140,70 140,90 100,90" fill="#D3A348"/><polygon points="200,80 220,120 220,140 200,140" fill="#9C9380"/><polygon points="205,85 215,100 215,115 205,115" fill="#BBB2A0"/></svg>',
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 80 320 280" role="img" aria-label="Villager Face 4"><polygon points="160,30 240,140 160,250 80,140" fill="#9C9380"/><polygon points="80,140 160,250 160,260 80,250" fill="#7B7364"/><polygon points="130,90 150,90 150,110 130,110" fill="#E4D4B3"/><polygon points="170,90 190,90 190,110 170,110" fill="#E4D4B3"/><polygon points="135,95 145,95 145,105 135,105" fill="#6B4424"/><polygon points="175,95 185,95 185,105 175,105" fill="#6B4424"/><polygon points="150,110 170,130 170,150 150,150" fill="#E4D4B3"/><polygon points="150,130 160,170 170,170 170,150" fill="#5D803B"/><polygon points="140,170 180,170 180,190 140,190" fill="#6F4C2A"/><polygon points="150,180 170,180 170,190 150,190" fill="#5D803B"/><polygon points="80,250 160,260 160,270 80,270" fill="#5D803B"/><polygon points="100,70 140,70 140,90 100,90" fill="#D3A348"/><polygon points="200,80 220,120 220,140 200,140" fill="#9C9380"/><polygon points="205,85 215,100 215,115 205,115" fill="#BBB2A0"/></svg>',
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 80 320 280" role="img" aria-label="Villager Face 5"><polygon points="160,30 240,140 160,250 80,140" fill="#6B4424"/><polygon points="80,140 160,250 160,260 80,250" fill="#4D2E16"/><polygon points="130,90 150,90 150,110 130,110" fill="#E4D4B3"/><polygon points="170,90 190,90 190,110 170,110" fill="#E4D4B3"/><polygon points="135,95 145,95 145,105 135,105" fill="#6B4424"/><polygon points="175,95 185,95 185,105 175,105" fill="#6B4424"/><polygon points="150,110 170,130 170,150 150,150" fill="#E4D4B3"/><polygon points="150,130 160,170 170,170 170,150" fill="#5D803B"/><polygon points="140,170 180,170 180,190 140,190" fill="#6F4C2A"/><polygon points="150,180 170,180 170,190 150,190" fill="#5D803B"/><polygon points="80,250 160,260 160,270 80,270" fill="#5D803B"/><polygon points="100,70 140,70 140,90 100,90" fill="#D3A348"/><polygon points="200,80 220,120 220,140 200,140" fill="#9C9380"/><polygon points="205,85 215,100 215,115 205,115" fill="#BBB2A0"/>'
+];
   const outside = (x, y, m) => {
     for (const f of farms) { const b = farmBounds(f); if (b && x > b.x0 - m && x < b.x1 + m && y > b.y0 - m && y < b.y1 + m) return false; }
     const x0 = home.c * CELL - m, y0 = home.r * CELL - m, x1 = (home.c + HOME_N) * CELL + m, y1 = (home.r + HOME_N) * CELL + m;
@@ -25,7 +34,9 @@
   function mkVillager(i, inHouse) {
     const [x, y] = pickSpot();
     return { x, y, st: inHouse ? 'inside' : 'idle', wait: rr(.2, 3), tx: x, ty: y, a: inHouse ? 0 : 1, ph: rr(0, 6.28), cyc: rr(0, 1), dir: 0, vr: i % 5, sp: rr(46, 62), wave: 0, face: 1, ti: rr(2, 7), walking: false, yaw: rr(0, 6.28), spd: 0, gp: rr(0, 6.28), mv: 0, lk: 0, look: 0, lookT: rr(.5, 3), fem: rng() < .5, carry: rng() < .22, beard: rng() < .25, hs: (rng() * 3) | 0, bld: rr(.93, 1.07), pants: PANTS[(rng() * 5) | 0],
-      tun: TUNIC[i % TUNIC.length], skin: SKIN[(rng() * SKIN.length) | 0], hair: HAIR[(rng() * HAIR.length) | 0], hat: rng() < .3, sz: rr(.74, .84) };
+      tun: TUNIC[i % TUNIC.length], skin: SKIN[(rng() * SKIN.length) | 0], hair: HAIR[(rng() * HAIR.length) | 0], hat: rng() < .3, sz: rr(.74, .84),
+      // Unique face model index for each villager
+      faceModelIndex: i % VILLAGER_FACE_SVGs.length };
   }
   function syncVillagers() {
     while (villagers.length < population) villagers.push(mkVillager(villagers.length, villagers.length % 5 === 4));
@@ -117,6 +128,26 @@
     const fx = Math.cos(v.yaw), fy = Math.sin(v.yaw), rx = -fy, ry = fx, OUT = 'rgba(30,15,5,.5)';      // forward / right on the ground, (x right, y toward camera)
     const J = (f, s, z) => [(fx * f + rx * s) * H, ((fy * f + ry * s) * LAT - z * LAC) * H];
     const skin = v.skin, sk2 = shd(skin, .8), tun = v.tun, boot = '#4a2f1b';
+
+// Low-poly face display for each villager
+const faceModelIndex = v.faceModelIndex !== undefined ? v.faceModelIndex : 0;
+const faceSVG = VILLAGER_FACE_SVGs[faceModelIndex % VILLAGER_FACE_SVGs.length];
+// Create face element and insert into canvas container
+const faceDiv = document.createElement('div');
+faceDiv.innerHTML = faceSVG;
+faceDiv.style.position = 'absolute';
+faceDiv.style.width = '40px';
+faceDiv.style.height = '35px';
+faceDiv.style.top = '-25px';
+faceDiv.style.left = '5px';
+faceDiv.style.pointerEvents = 'none';
+// Insert before the canvas element
+const canvasContainer = v.cx.parentNode;
+if (canvasContainer.firstChild) {
+  canvasContainer.insertBefore(faceDiv, canvasContainer.firstChild);
+} else {
+  canvasContainer.appendChild(faceDiv);
+}
     ctx = v.cx; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, v.cv.width, v.cv.height); ctx.setTransform(VS, 0, 0, VS, VW / 2 * VS, VBASE * VS); ctx.globalAlpha = 1; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(H * .03, H * .01, H * .25, H * .09, 0, 0, 7); ctx.fill();
     ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(0, 0, H * .15, H * .05, 0, 0, 7); ctx.fill();
@@ -207,7 +238,7 @@
   // Each villager is painted (by the code above) into its own small canvas, and the GPU moves that picture around.
   // The painting only needs refreshing ~20 times a second (8 when standing still) instead of 60, which is a big saving on old phones.
   const VW = 100, VH = 96, VS = 1.2, VBASE = 76;     // canvas is VW x VH world units, feet sit VBASE units down from the top, VS = pixels per unit
-  const MAX_VILLAGER_SPRITES = 12;                   // only draw the nearest few people; everyone else still lives in the simulation
+  const MAX_VILLAGER_SPRITES = 6;                   // show fewer villagers with unique faces
   const shownVillagers = [];
   function killVSprite(v) { if (v.spr) { v.spr.texture.destroy(true); v.spr.destroy(); } v.spr = null; v.cv = null; v.cx = null; }
   function updateVillagerSprites(time) {
