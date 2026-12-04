@@ -142,11 +142,14 @@ faceDiv.style.top = '-25px';
 faceDiv.style.left = '5px';
 faceDiv.style.pointerEvents = 'none';
 // Insert before the canvas element
-const canvasContainer = v.cx.parentNode;
-if (canvasContainer.firstChild) {
+const canvasContainer = v.cv.parentNode;
+if (canvasContainer && canvasContainer.firstChild) {
   canvasContainer.insertBefore(faceDiv, canvasContainer.firstChild);
-} else {
+} else if (canvasContainer) {
   canvasContainer.appendChild(faceDiv);
+} else {
+  // Fallback: append to document body if no parent
+  document.body.appendChild(faceDiv);
 }
     ctx = v.cx; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, v.cv.width, v.cv.height); ctx.setTransform(VS, 0, 0, VS, VW / 2 * VS, VBASE * VS); ctx.globalAlpha = 1; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(H * .03, H * .01, H * .25, H * .09, 0, 0, 7); ctx.fill();
