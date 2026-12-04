@@ -19,6 +19,14 @@ function isGreenGround(mesh) {
   return !!c && c.r < .15 && c.g > .5 && c.b < .15;
 }
 
+// The exported diorama has three flat planting strips lying on the base plate
+// (two of them bright blue). In-game they read as three separate blocks, so
+// they are painted the same soil brown as the base and the bed reads as one.
+function isBlueStrip(mesh) {
+  const c = mesh.material && mesh.material.color;
+  return !!c && c.r < .05 && c.g < .05 && c.b > .9;
+}
+
 function groupMeshes(root) {          // split the file into its three bed copies
   const meshes = [];
   root.updateMatrixWorld(true);
@@ -40,7 +48,7 @@ function bakeBed(root, keep) {         // flatten the chosen copy into one small
   for (const { o } of keep) {
     o.updateWorldMatrix(true, false);
     const mat = o.material.clone();
-    if (isGreenGround(o)) mat.color.set(0x6f4a28);   // the diorama's grass base becomes the farm's brown ground
+    if (isGreenGround(o) || isBlueStrip(o)) mat.color.set(0x6f4a28);   // unite the base plate and its strips into one soil bed
     const m = new THREE.Mesh(o.geometry, mat);
     m.applyMatrix4(o.matrixWorld);
     model.add(m);

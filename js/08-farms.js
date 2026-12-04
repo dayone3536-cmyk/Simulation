@@ -166,6 +166,16 @@
       rg.beginFill(0xc7cccc); rg.drawEllipse(sx - 2 * k, sy - 5 * k, 4 * k, 2.4 * k); rg.endFill();
     }
   }
+  // the Blender bed sits on top of the drawn brown ground and wheat
+  function buildFarmModel(f) {
+    const fm = window.FARM_MODEL, rot = f.rot ? 1 : 0;
+    const lay = fm.layouts[rot], X0 = f.c * CELL, Y0 = f.r * CELL;
+    const spr = new PX.Sprite(fm.textures[rot]);
+    spr.anchor.set(0, 0);
+    spr.position.set(projX(X0, Y0) + lay.posX, projY(X0, Y0) + lay.posY);
+    spr.width = lay.w; spr.height = lay.h;
+    f.stand.addChild(spr);
+  }
   function rebuildFarm(f) {
     if (!f) return;
     if (!f.flat) f.flat = farmFlatL.addChild(new PX.Container());
@@ -173,9 +183,14 @@
     for (const c of [f.flat, f.stand]) { const kids = c.removeChildren(); for (const ch of kids) ch.destroy({ children: true }); }
     if (f.groundTex) { f.groundTex.destroy(true); f.groundTex = null; }
     f.stalkC = null; f.stalkSprites = null;
-    makeFarmTextures();
-    buildFarmGround(f);
-    buildFarmStanding(f);             // one solid 5x2 field: ground + wheat + fence + stones
+    const fm = window.FARM_MODEL, rot = f.rot ? 1 : 0;
+    if (fm && fm.ready && fm.textures[rot] && fm.layouts[rot]) {
+      buildFarmModel(f);              // the .glb IS the farm — nothing drawn on top
+    } else {
+      makeFarmTextures();
+      buildFarmGround(f);
+      buildFarmStanding(f);           // full drawn fallback (ground + wheat + fence + stones)
+    }
   }
   function destroyFarmVisual(f) {
     if (!f) return;
@@ -202,8 +217,22 @@
     }
   }
 
-  // One drawn field is the farm: the Blender diorama was baked as three separate
-  // beds, which made a dragged farm look like three blocks stacked on the map.
-  // The drawn 5x2 field keeps every farm a single, continuous plot instead.
+  // the 3D model loader (16-farm-model.js) asks for the field size and a repaint once it is baked
+  window.__farmArt = {
+    get FW() { return FW; },
+    get FH() { return FH; },
+    rebuildAll() {
+      for (const f of farms) rebuildFarm(f);
+      if (placing) rebuildFarm(placing);
+      if (movingFarm) rebuildFarm(movingFarm.farm);
+    }
+  };
+
+  // bring in the Blender field model in the background; if it fails the drawn farm stays
+  if (!window.FARM_MODEL) {
+    const src = (document.currentScript && document.currentScript.src) || location.href;
+    import(new URL('16-farm-model.js?v=5', src).href)
+      .catch(err => console.warn('Farm model could not be loaded; using the drawn farm art.', err));
+  }
 
 
