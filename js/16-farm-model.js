@@ -20,27 +20,65 @@ function isGreenGround(mesh) {
 }
 
 // The exported diorama has three flat planting strips lying on the base plate
-// (two of them bright blue). In-game they read as three separate blocks, so
-// they are painted the same soil brown as the base and the bed reads as one.
+// (two of them bright blue). We keep only the two primary strips to match the
+// 5×2 field footprint, and paint any blue strips as soil brown.
+// In-game they read as three separate blocks, so the first two are painted
+// the same soil brown as the base and the bed reads as one.
 function isBlueStrip(mesh) {
   const c = mesh.material && mesh.material.color;
   return !!c && c.r < .05 && c.g < .05 && c.b > .9;
 }
 
-function groupMeshes(root) {          // split the file into its three bed copies
+function groupMeshes(root, maxStrips = 2) {          // split the file into its strips
   const meshes = [];
   root.updateMatrixWorld(true);
   root.traverse(o => { if (o.isMesh) { const p = new THREE.Vector3(); o.getWorldPosition(p); meshes.push({ o, p }); } });
   const parent = meshes.map((_, i) => i);
   const find = i => parent[i] === i ? i : (parent[i] = find(parent[i]));
   const join = (a, b) => { a = find(a); b = find(b); if (a !== b) parent[b] = a; };
+  // Only join meshes that are close together — limits us to the intended strip count
   for (let i = 0; i < meshes.length; i++) for (let j = i + 1; j < meshes.length; j++)
     if (Math.hypot(meshes[i].p.x - meshes[j].p.x, meshes[i].p.z - meshes[j].p.z) < 25) join(i, j);
   const groups = new Map();
   meshes.forEach((m, i) => { const r = find(i); if (!groups.has(r)) groups.set(r, []); groups.get(r).push(m); });
-  let best = null;
-  for (const g of groups.values()) if (!best || g.length > best.length) best = g;
-  return best || [];
+  // Keep only the first maxStrips groups (earliest-discovered strips)
+  const stripGroups = [];
+  let counted = 0;
+  for (const g of groups.values()) {
+    if (counted >= maxStrips) break;
+    stripGroups.push(g);
+    counted++;
+  }
+  // Return the kept strips (prefer larger strips if available)
+  if (stripGroups.length === 0) return [];
+  if (stripGroups.length === 1) return stripGroups[0];
+  // Return both strips combined as separate groups will be handled in bakeBed
+  return stripGroups;
+}
+
+function bakeBed(root, keep, maxStrips = 2) {         // flatten the chosen copy into one small model
+  const model = new THREE.Group();
+  // keep may be a single group array or an array of groups; handle both
+  const strips = Array.isArray(keep[0]) ? keep : [keep];
+  // Take up to maxStrips strips
+  const keepStrips = strips.slice(0, maxStrips);
+  for (const strip of keepStrips) {
+    for (const { o } of strip) {
+      o.updateWorldMatrix(true, false);
+      const mat = o.material.clone();
+      if (isGreenGround(o) || isBlueStrip(o)) mat.color.set(0x6f4a28);   // unite the base plate and its strips into one soil bed
+      const m = new THREE.Mesh(o.geometry, mat);
+      m.applyMatrix4(o.matrixWorld);
+      model.add(m);
+    }
+  }
+  model.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(model);
+  const center = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
+  const norm = new THREE.Group();
+  model.position.set(-center.x, -box.min.y, -center.z);
+  norm.add(model);
+  return { norm, size };
 }
 
 function bakeBed(root, keep) {         // flatten the chosen copy into one small model
@@ -137,9 +175,9 @@ async function main() {
   const art = window.__farmArt;
   if (!art || !window.PIXI) return;
   const gltf = await new GLTFLoader().loadAsync('assets/farm.glb');
-  const keep = groupMeshes(gltf.scene);
+  const keep = groupMeshes(gltf.scene, 2);   // keep only 2 strips to match 5×2 field
   if (!keep.length) return;
-  const bed = bakeBed(gltf.scene, keep);
+  const bed = bakeBed(gltf.scene, keep, 2);
   const textures = [], layouts = [];
   for (const rot of [0, 1]) {
     const assembly = buildAssembly(bed, rot, art.FW, art.FH);
