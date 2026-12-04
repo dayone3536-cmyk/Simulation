@@ -142,7 +142,16 @@
       g.lineStyle({ width: 3.6, color: 0x7d5128, cap: 'round', join: 'round' });
       for (const [px, py] of P) { g.moveTo(px, py); g.lineTo(px, py - 15); }
     };
-    const E = [[-14, -14, FW + 2, -14], [-14, -14, -14, FH + 6], [FW + 2, -14, FW + 2, FH + 6], [-14, FH + 6, FW + 2, FH + 6]];
+    // Farm footprint: FARM_BASE_W=5, FARM_BASE_H=2 slots (or rotated: 2×5)
+    const actualCols = fCols(f.rot) * CELL;
+    const actualRows = fRows(f.rot) * CELL;
+    const PADDING = 2;
+    const E = [
+      [PADDING, PADDING, actualCols - PADDING, PADDING],
+      [PADDING, PADDING, PADDING, actualRows - PADDING],
+      [actualCols - PADDING, PADDING, actualCols - PADDING, actualRows - PADDING],
+      [PADDING, actualRows - PADDING, actualCols - PADDING, actualRows - PADDING]
+    ];
     if (withFence) {
       const back = f.stand.addChild(new PX.Graphics());
       for (const i of (f.rot ? [0, 2] : [0, 1])) fence(back, ...E[i]);
