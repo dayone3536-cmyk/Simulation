@@ -50,6 +50,8 @@
   }
   async function initGold() {
     let local = savedGold();
+    // If saved gold is unreasonably high (likely from before this change), reset to 30
+    if (local !== null && local > 200) local = 30;          // reset excessive gold to new start amount
     if (local !== null && local < 0) local = 30;              // repair an old save that slipped into debt: start again at 30
     const settle = () => { goldPending = 0; try { localStorage.setItem('goldPending', 0); } catch (e2) {} };
     const ok = window.supabase && !SUPABASE_URL.startsWith('PASTE') && !SUPABASE_KEY.startsWith('PASTE');
