@@ -50,15 +50,15 @@
   }
   async function initGold() {
     let local = savedGold();
-    if (local !== null && local < 0) local = 50;              // repair an old save that slipped into debt: start again at 50
+    if (local !== null && local < 0) local = 30;              // repair an old save that slipped into debt: start again at 30
     const settle = () => { goldPending = 0; try { localStorage.setItem('goldPending', 0); } catch (e2) {} };
     const ok = window.supabase && !SUPABASE_URL.startsWith('PASTE') && !SUPABASE_KEY.startsWith('PASTE');
-    if (!ok) { setGold(local !== null ? local : 50); settle(); return; }  // not connected yet: just show the saved purse (or the starting 50)
+    if (!ok) { setGold(local !== null ? local : 30); settle(); return; }  // not connected yet: just show the saved purse (or the starting 30)
     try {
       sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
       const { data: { session } } = await sb.auth.getSession();
       if (!session) { const r = await sb.auth.signInAnonymously(); if (r.error) throw r.error; }   // same browser = same player
-      const { data, error } = await sb.rpc('get_player');      // creates the player with 50 gold the first time
+      const { data, error } = await sb.rpc('get_player');      // creates the player with 30 gold the first time
       if (error) throw error;
       // The purse saved in this browser is the real ledger: wheat sales and purchases happen here.
       // The server only seeds a brand-new player. goldPending must never drag the balance below zero.
@@ -66,7 +66,7 @@
       settle();
     } catch (e) {
       console.error('Gold load failed', e);                       // happens inside Claude's preview: it blocks outside servers. On your real site it works.
-      setGold(local !== null ? local : 50);
+      setGold(local !== null ? local : 30);
       settle();
     }
   }
