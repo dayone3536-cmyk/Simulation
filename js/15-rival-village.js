@@ -329,10 +329,11 @@
       hitG.on('pointerdown', () => {
         showRivalActionPanel(i);
       });
-      // Draw invisible hit rectangle matching the farm visual
+      // Draw invisible hit rectangle matching the farm visual (using same projection as drawRivalFarm)
       const pad = 10;
       const b = { x0: f.c * CELL + pad, y0: f.r * CELL + pad, x1: (f.c + f.cols) * CELL - pad, y1: (f.r + f.rows) * CELL - pad };
-      hitG.addChild(new PX.Graphics().beginFill(0x000000, 0).drawRect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0));
+      const p0 = rp(b.x0, b.y0), p1 = rp(b.x1, b.y0), p2 = rp(b.x1, b.y1), p3 = rp(b.x0, b.y1);
+      hitG.addChild(new PX.Graphics().beginFill(0x000000, 0).drawPolygon([p0[0], p0[1], p1[0], p1[1], p2[0], p2[1], p3[0], p3[1]]));
     }
 
     for (const f of rival.farms) drawRivalFarm(ground, f);
@@ -350,7 +351,8 @@
       showRivalActionPanel(null); // null = act on hall
     });
     const hallB = { x0: hr.c * CELL, y0: hr.r * CELL, x1: (hr.c + hr.cols) * CELL, y1: (hr.r + hr.rows) * CELL };
-    hallHitG.addChild(new PX.Graphics().beginFill(0x000000, 0).drawRect(hallB.x0, hallB.y0, hallB.x1 - hallB.x0, hallB.y1 - hallB.y0));
+    const h0 = rp(hallB.x0, hallB.y0), h1 = rp(hallB.x1, hallB.y0), h2 = rp(hallB.x1, hallB.y1), h3 = rp(hallB.x0, hallB.y1);
+    hallHitG.addChild(new PX.Graphics().beginFill(0x000000, 0).drawPolygon([h0[0], h0[1], h1[0], h1[1], h2[0], h2[1], h3[0], h3[1]]));
 
     const c = rivalCenterWorld();
     const label = new PX.Text('Rival Village', {
