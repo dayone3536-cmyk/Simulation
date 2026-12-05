@@ -318,12 +318,39 @@
     ground.zIndex = -1000000;
     drawRivalPath(ground);
     drawRivalFence(ground);
+
+    // Add click hit areas for each farm
+    for (let i = 0; i < rival.farms.length; i++) {
+      const f = rival.farms[i];
+      const hitG = layer.addChild(new PX.Graphics());
+      hitG.farmIndex = i;
+      hitG.interactive = true;
+      hitG.buttonMode = true;
+      hitG.on('pointerdown', () => {
+        showRivalActionPanel(i);
+      });
+      // Draw invisible hit rectangle matching the farm visual
+      const pad = 10;
+      const b = { x0: f.c * CELL + pad, y0: f.r * CELL + pad, x1: (f.c + f.cols) * CELL - pad, y1: (f.r + f.rows) * CELL - pad };
+      hitG.addChild(new PX.Graphics().beginFill(0x000000, 0).drawRect(b.x0, b.y0, b.x1 - b.x0, b.y1 - b.y0));
+    }
+
     for (const f of rival.farms) drawRivalFarm(ground, f);
 
     const hallG = layer.addChild(new PX.Graphics());
     const hr = rivalHallRect();
     hallG.zIndex = (hr.c + hr.cols / 2) * CELL + (hr.r + hr.rows / 2) * CELL;
     drawRivalHall(hallG);
+
+    // Add click handler for hall - show panel for hall stake
+    const hallHitG = layer.addChild(new PX.Graphics());
+    hallHitG.interactive = true;
+    hallHitG.buttonMode = true;
+    hallHitG.on('pointerdown', () => {
+      showRivalActionPanel(null); // null = act on hall
+    });
+    const hallB = { x0: hr.c * CELL, y0: hr.r * CELL, x1: (hr.c + hr.cols) * CELL, y1: (hr.r + hr.rows) * CELL };
+    hallHitG.addChild(new PX.Graphics().beginFill(0x000000, 0).drawRect(hallB.x0, hallB.y0, hallB.x1 - hallB.x0, hallB.y1 - hallB.y0));
 
     const c = rivalCenterWorld();
     const label = new PX.Text('Rival Village', {
@@ -468,6 +495,69 @@
     buildRivalBase();
     if (typeof toast === 'function') toast('A rival village has appeared in the north');
     revealRivalVillage();
+  }
+
+  // ---- FIGHT / STAKE panel ----
+  function showRivalActionPanel(farmIndex) {
+    // Remove existing panel if any
+    const existing = document.getElementById('rival-action-panel');
+    if (existing) existing.remove();
+
+    const panel = document.createElement('div');
+    panel.id = 'rival-action-panel';
+    panel.style.position = 'absolute';
+    panel.style.zIndex = '1000';
+    panel.style.padding = '12px 20px';
+    panel.style.background = 'rgba(30, 20, 10, 0.95)';
+    panel.style.border = '2px solid #c48a22';
+    panel.style.borderRadius = '8px';
+    panel.style.color = '#f5e9dc';
+    panel.style.fontFamily = 'Inter, system-ui, sans-serif';
+    panel.style.boxShadow = '0 4px 24px rgba(0,0,0,0.5)';
+    panel.style.minWidth = '160px';
+
+    const farmRect = rival.farms[farmIndex];
+    const hallRect = rivalHallRect();
+
+    // Position panel near the clicked farm or hall
+    const posX = farmRect ? (farmRect.c + farmRect.cols / 2) * CELL : (hallRect.c + hallRect.cols / 2) * CELL;
+    const posY = farmRect ? (farmRect.r + farmRect.rows / 2) * CELL : (hallRect.r + hallRect.rows / 2) * CELL;
+    const {px, py} = projWorldToScreen(posX, posY);
+    panel.style.left = `${px + 20}px`;
+    panel.style.top = `${py + 20}px`;
+
+    panel.innerHTML = `
+      <div style="font-size: 14px; margin-bottom: 12px; color: #d4a853;">Rival Village</div>
+      <button id="rival-fight-btn" style="width: 100%; margin: 6px 0; padding: 8px; background: #8b5a2b; border: none; border-radius: 4px; color: #fff; font-weight: 600;">FIGHT</button>
+      <button id="rival-stake-btn" style="width: 100%; margin: 6px 0; padding: 8px; background: #6b4526; border: none; border-radius: 4px; color: #fff; font-weight: 600;">STAKE</button>
+    `;
+
+    document.body.appendChild(panel);
+
+    // FIGHT action
+    document.getElementById('rival-fight-btn').onclick = () => {
+      document.body.removeChild(panel);
+      toast('You attacked the rival village farm!');
+      // TODO: implement fight logic - could remove farm or reduce rival forces
+    };
+
+    // STAKE action
+    document.getElementById('rival-stake-btn').onclick = () => {
+      document.body.removeChild(panel);
+      toast('You staked claim to the farm!');
+      // TODO: implement stake logic - could mark farm as yours or swap ownership
+    };
+  }
+
+  // Helper: convert world coords to screen coords (same projection as the game)
+  function projWorldToScreen(x, y) {
+    const u = (x - y) * IX;  // same as projX
+    const v = (x + y) * IY;  // same as projY
+    // Convert world center to canvas center
+    return {
+      px: u + cw / 2,
+      py: v + ch / 2
+    };
   }
 
   function onVillageTreeCleared() {
